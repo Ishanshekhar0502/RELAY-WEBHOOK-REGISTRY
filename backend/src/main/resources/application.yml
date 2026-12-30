@@ -1,0 +1,40 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: relay
+  datasource:
+    url: ${RELAY_DATABASE_URL:jdbc:postgresql://localhost:5432/relay}
+    username: ${RELAY_DATABASE_USERNAME:relay}
+    password: ${RELAY_DATABASE_PASSWORD:relay_local_only}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${RELAY_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: relay-delivery-workers
+      auto-offset-reset: earliest
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+info:
+  app:
+    name: Relay
+    description: Webhook registry and delivery platform
+    version: 0.1.0
