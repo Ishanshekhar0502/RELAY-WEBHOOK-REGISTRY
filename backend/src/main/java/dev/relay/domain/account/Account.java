@@ -32,7 +32,6 @@ public class Account {
         // Required by JPA
     }
 
-@PreDestroy
     @PrePersist
     protected void onCreate() {
         Instant now = Instant.now();
@@ -46,7 +45,8 @@ public class Account {
     }
     public void activate() {
         if (status != AccountStatus.PENDING) {
-            throw new IllegalStateException(
+            throw new InvalidStateException(
+                ErrorCode.ACCOUNT_INVALID_STATE,
                 "Only pending accounts can be activated"
             );
         }
@@ -62,4 +62,17 @@ public class Account {
         }
         this.status = AccountStatus.SUSPENDED;
     }
+    public static Account create(String email, String passwordHash, String name) {
+        Account account = new Account();
+        account.email = email;
+        account.passwordHash = passwordHash;
+        account.name = name;
+        account.status = AccountStatus.PENDING;
+        return account;
+    }
+    public UUID getId() { return id; }
+    public String getEmail() { return email; }
+    public String getName() { return name; }
+    public AccountStatus getStatus() { return status; }
+    public Instant getCreatedAt() { return createdAt; }
 }
